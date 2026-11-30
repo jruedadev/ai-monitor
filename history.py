@@ -49,13 +49,31 @@ ROI_SETTINGS_KEYS = (
 )
 
 
+_PRICING_TIER_COLUMNS = (
+    ("long_threshold", "INTEGER"),
+    ("input_long", "REAL"),
+    ("output_long", "REAL"),
+    ("cache_read_long", "REAL"),
+    ("cache_write_long", "REAL"),
+)
+
+
 def ensure_schema(db_path):
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
     con = sqlite3.connect(db_path)
     con.executescript(_SCHEMA)
     _migrate_legacy_dates(con)
+    _migrate_pricing_tiers(con)
     con.commit()
     con.close()
+
+
+def _migrate_pricing_tiers(con):
+    # Migración aditiva: columnas de tarifa para prompts largos (NULL = sin tramo).
+    existing = {row[1] for row in con.execute("PRAGMA table_info(pricing)")}
+    for name, sql_type in _PRICING_TIER_COLUMNS:
+        if name not in existing:
+            con.execute("ALTER TABLE pricing ADD COLUMN %s %s" % (name, sql_type))
 
 
 def _normalize_date(value):

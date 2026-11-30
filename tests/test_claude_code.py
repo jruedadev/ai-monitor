@@ -146,9 +146,10 @@ class TestClaudeCodeCollector(unittest.TestCase):
 
         by_day = data["/home/user/DEV/demo"]["by_day"]
         self.assertEqual(by_day["2026-08-01"]["tokens"], 1_000_000)
-        self.assertAlmostEqual(by_day["2026-08-01"]["cost"], 3.0)
+        # claude-sonnet-5: 2 USD por millón de input (tarifa oficial vigente).
+        self.assertAlmostEqual(by_day["2026-08-01"]["cost"], 2.0)
         self.assertEqual(by_day["2026-08-02"]["tokens"], 500_000)
-        self.assertAlmostEqual(by_day["2026-08-02"]["cost"], 1.5)
+        self.assertAlmostEqual(by_day["2026-08-02"]["cost"], 1.0)
 
 
 if __name__ == "__main__":

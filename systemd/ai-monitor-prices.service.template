@@ -1,0 +1,8 @@
+[Unit]
+Description=ai-monitor: sincroniza precios de Claude con la página oficial (corrida diaria)
+
+[Service]
+Type=oneshot
+Environment="PATH=__PATH__"
+WorkingDirectory=__REPO_DIR__
+ExecStart=__PYTHON__ -m collectors.sync_pricing --online --write

@@ -1,0 +1,10 @@
+[Unit]
+Description=ai-monitor: sincronización diaria de precios a las 06:30
+
+[Timer]
+OnCalendar=*-*-* 06:30
+Persistent=true
+Unit=ai-monitor-prices.service
+
+[Install]
+WantedBy=timers.target

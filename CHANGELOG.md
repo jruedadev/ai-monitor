@@ -6,6 +6,19 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
+## [1.4.0] - 2026-11-30
+
+### Añadido
+- Sincronización diaria de precios con la página oficial de Anthropic (06:30). Si Anthropic publica un modelo nuevo, se añade solo a la tabla de precios; si cambia una tarifa, se actualiza. Si la página no se puede leer o un precio cambia de forma no plausible, no se toca nada. Se puede lanzar a mano con `python3 -m collectors.sync_pricing --online` (vista previa) o con `--write` (aplicar).
+- La tabla de precios admite tarifa de prompts largos: Claude Haiku 5.5 cobra más por encima de 100.000 tokens de prompt. La migración añade columnas nuevas a `history.db` sin tocar los datos existentes.
+
+### Cambiado
+- Precios de Claude actualizados a la tarifa oficial: Opus 5, Sonnet 5 y Fable 5. Se añaden Haiku 5.5, Sonnet 5.5 y Opus 5.5, que antes no tenían precio y sumaban coste cero.
+
+### Corregido
+- El coste de Claude Haiku 5.5 se calculaba como cero, así que los meses con ese modelo mostraban un gasto API muy bajo y el veredicto suscripción frente a API salía mal.
+- Un modelo cuyo nombre contiene otro nombre con precio (p. ej. `claude-sonnet-5-5` frente a `claude-sonnet-5`) usa ahora el precio de la coincidencia más específica.
+
 ## [1.3.0] - 2026-11-20
 
 ### Añadido
@@ -50,7 +63,8 @@ Primera versión estable.
 - Motor de recomendaciones: lectura y redacción local de prompts, clustering, LLM opcional (Hermes free o `claude -p`) con heurística de respaldo, señales de costo y timer diario de systemd.
 - Raíces de cliente configurables (modos `cliente` y `plano`) y onboarding en `/bienvenida`.
 
-[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.3.0...HEAD
+[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/jruedadev/ai-monitor/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jruedadev/ai-monitor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/jruedadev/ai-monitor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/jruedadev/ai-monitor/compare/v1.0.0...v1.1.0
