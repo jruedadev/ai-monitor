@@ -14,11 +14,21 @@ import sqlite3
 
 import history
 
+# Precios de lista de Anthropic (USD por millón), página oficial de precios.
+# "long": tarifa de prompts por encima de `threshold` tokens (prompt = input +
+# cache_read + cache_write de la petición). Solo Haiku 5.5 la tiene.
 _DEFAULT_SNAPSHOT = {
-    "claude-opus-5":             {"input": 15.0, "output": 75.0, "cache_read": 1.5, "cache_write": 18.75},
-    "claude-sonnet-5":           {"input": 3.0,  "output": 15.0, "cache_read": 0.3, "cache_write": 3.75},
-    "claude-haiku-4-5-20251001": {"input": 1.0,  "output": 5.0,  "cache_read": 0.1, "cache_write": 1.25},
-    "claude-fable-5":            {"input": 3.0,  "output": 15.0, "cache_read": 0.3, "cache_write": 3.75},
+    "claude-opus-5":             {"input": 5.0,  "output": 25.0, "cache_read": 0.5,  "cache_write": 6.25},
+    "claude-opus-5-5":           {"input": 4.0,  "output": 20.0, "cache_read": 0.2,  "cache_write": 5.0},
+    "claude-sonnet-5":           {"input": 2.0,  "output": 10.0, "cache_read": 0.2,  "cache_write": 2.5},
+    "claude-sonnet-5-5":         {"input": 2.0,  "output": 10.0, "cache_read": 0.1,  "cache_write": 2.5},
+    "claude-haiku-5-5": {
+        "input": 0.1, "output": 0.5, "cache_read": 0.01, "cache_write": 0.125,
+        "long": {"threshold": 100_000, "input": 0.5, "output": 2.5,
+                 "cache_read": 0.05, "cache_write": 0.625},
+    },
+    "claude-haiku-4-5-20251001": {"input": 1.0,  "output": 5.0,  "cache_read": 0.1,  "cache_write": 1.25},
+    "claude-fable-5":            {"input": 10.0, "output": 50.0, "cache_read": 1.0,  "cache_write": 12.5},
     # Modelos OpenAI vistos en Codex (precios de lista aproximados, ajustar si cambian)
     "gpt-5.5":                   {"input": 2.5,  "output": 10.0, "cache_read": 0.25, "cache_write": 2.5},
     "gpt-5.5-fast":              {"input": 2.5,  "output": 10.0, "cache_read": 0.25, "cache_write": 2.5},
@@ -58,40 +68,82 @@ def _load_pricing(db_path):
         now = datetime.datetime.now(datetime.timezone.utc).isoformat()
         for model, rates in _DEFAULT_SNAPSHOT.items():
             cur.execute(
-                "INSERT OR REPLACE INTO pricing (model, input, output, cache_read, cache_write, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (model, rates["input"], rates["output"], rates["cache_read"], rates["cache_write"], now),
+                "INSERT OR REPLACE INTO pricing (model, %s, updated_at) VALUES (?, %s, ?)"
+                % (", ".join(ROW_COLUMNS), ", ".join("?" * len(ROW_COLUMNS))),
+                (model,) + row_values(rates) + (now,),
             )
         con.commit()
 
-    cur.execute("SELECT model, input, output, cache_read, cache_write FROM pricing")
-    result = {
-        row["model"]: {"input": row["input"], "output": row["output"],
-                        "cache_read": row["cache_read"], "cache_write": row["cache_write"]}
-        for row in cur.fetchall()
-    }
+    cur.execute("SELECT model, %s FROM pricing" % ", ".join(ROW_COLUMNS))
+    result = {row["model"]: rates_from_row(row) for row in cur.fetchall()}
     con.close()
     _PRICING_CACHE[db_path] = result
     return result
 
 
+# Columnas de la tabla pricing que describen una tarifa (sin model ni updated_at).
+ROW_COLUMNS = (
+    "input", "output", "cache_read", "cache_write",
+    "long_threshold", "input_long", "output_long", "cache_read_long", "cache_write_long",
+)
+
+
+def row_values(rates):
+    """Valores de ROW_COLUMNS para una entrada de snapshot (o NULL si no hay tramo)."""
+    long = rates.get("long")
+    return (
+        rates["input"], rates["output"], rates["cache_read"], rates["cache_write"],
+        long["threshold"] if long else None,
+        long["input"] if long else None,
+        long["output"] if long else None,
+        long["cache_read"] if long else None,
+        long["cache_write"] if long else None,
+    )
+
+
+def rates_from_row(row):
+    base = {"input": row["input"], "output": row["output"],
+            "cache_read": row["cache_read"], "cache_write": row["cache_write"]}
+    if row["long_threshold"] is not None:
+        base["long"] = {
+            "threshold": row["long_threshold"],
+            "input": row["input_long"], "output": row["output_long"],
+            "cache_read": row["cache_read_long"], "cache_write": row["cache_write_long"],
+        }
+    return base
+
+
 def price_for(model, db_path=None):
+    """Tarifa de la clave más larga que aparece en el nombre del modelo.
+    La clave más larga gana para que `claude-sonnet-5-5` no tome la de `claude-sonnet-5`."""
     if not model:
         return None
     rates = _load_pricing(db_path)
-    for key, p in rates.items():
-        if key in model:
-            return p
-    return None
+    matches = [key for key in rates if key in model]
+    if not matches:
+        return None
+    return rates[max(matches, key=len)]
+
+
+def _tier(p, prompt_tokens):
+    long = p.get("long")
+    if long and prompt_tokens > long["threshold"]:
+        return long
+    return p
 
 
 def cost_of(input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, model, db_path=None):
     p = price_for(model, db_path=db_path)
     if p is None:
         return None
+    inp = input_tokens or 0
+    cr = cache_read_tokens or 0
+    cw = cache_write_tokens or 0
+    # Anthropic cuenta el prompt completo (incluidos cache reads y writes) para el tramo.
+    rates = _tier(p, inp + cr + cw)
     return (
-        (input_tokens or 0) * p["input"]
-        + (output_tokens or 0) * p["output"]
-        + (cache_read_tokens or 0) * p["cache_read"]
-        + (cache_write_tokens or 0) * p["cache_write"]
+        inp * rates["input"]
+        + (output_tokens or 0) * rates["output"]
+        + cr * rates["cache_read"]
+        + cw * rates["cache_write"]
     ) / 1_000_000

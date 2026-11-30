@@ -15,6 +15,28 @@ def unit(name):
     return parser
 
 
+class TestPricesUnits(unittest.TestCase):
+    def test_service_runs_online_price_sync_with_write(self):
+        service = unit("ai-monitor-prices.service.template")["Service"]
+        self.assertEqual(service["Type"], "oneshot")
+        self.assertEqual(service["WorkingDirectory"], "__REPO_DIR__")
+        self.assertEqual(service["ExecStart"], "__PYTHON__ -m collectors.sync_pricing --online --write")
+
+    def test_timer_is_daily_and_persistent(self):
+        timer = unit("ai-monitor-prices.timer")
+        self.assertEqual(timer["Timer"]["OnCalendar"], "*-*-* 06:30")
+        self.assertEqual(timer["Timer"]["Persistent"], "true")
+        self.assertEqual(timer["Timer"]["Unit"], "ai-monitor-prices.service")
+        self.assertEqual(timer["Install"]["WantedBy"], "timers.target")
+
+    def test_install_generates_and_enables_prices_units(self):
+        with open(os.path.join(REPO, "install.sh")) as fh:
+            script = fh.read()
+        self.assertIn("ai-monitor-prices.service.template", script)
+        self.assertIn("ai-monitor-prices.timer", script)
+        self.assertIn("ai-monitor-prices.timer)", script)
+
+
 class TestRecommendUnits(unittest.TestCase):
     def test_service_runs_the_engine_daily_trigger(self):
         service = unit("ai-monitor-recommend.service.template")["Service"]

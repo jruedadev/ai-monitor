@@ -106,9 +106,17 @@ sed \
 
 cp "$REPO_DIR/systemd/ai-monitor-recommend.timer" "$UNITS_DIR/ai-monitor-recommend.timer"
 
+sed \
+  -e "s#__REPO_DIR__#${REPO_DIR}#g" \
+  -e "s#__PYTHON__#${PYTHON_BIN}#g" \
+  -e "s#__PATH__#${UNIT_PATH}#g" \
+  "$REPO_DIR/systemd/ai-monitor-prices.service.template" > "$UNITS_DIR/ai-monitor-prices.service"
+
+cp "$REPO_DIR/systemd/ai-monitor-prices.timer" "$UNITS_DIR/ai-monitor-prices.timer"
+
 echo "Unidades instaladas en $UNITS_DIR"
 
-UNITS=(ai-monitor.timer ai-monitor-recommend.timer)
+UNITS=(ai-monitor.timer ai-monitor-recommend.timer ai-monitor-prices.timer)
 [ "$INSTALL_SERVER" -eq 1 ] && UNITS+=(ai-monitor-server.service)
 
 if [ "$ACTIVATE" -eq 1 ] && command -v systemctl >/dev/null 2>&1; then
