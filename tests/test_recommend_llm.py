@@ -209,3 +209,24 @@ class TestRunLlm(unittest.TestCase):
         runner = FakeRunner(("raw", json.dumps({"is_error": True, "result": "límite"}), None))
         result = self.run_chain(runner, backend="claude")
         self.assertEqual((result["ok"], result["attempts"], len(runner.calls)), (False, 1, 1))
+
+
+class TestCountSentencesAndRules(unittest.TestCase):
+    def test_drops_sentences_that_quote_counts_and_keeps_the_rest(self):
+        text = "Aparece en 2 sesiones de 2 días distintos. Un skill fija el orden. Usa 459.664.773 tokens hoy."
+        self.assertEqual(llm.drop_count_sentences(text), "Un skill fija el orden.")
+
+    def test_keeps_original_when_every_sentence_quotes_counts(self):
+        self.assertEqual(llm.drop_count_sentences("Aparece en 5 sesiones."), "Aparece en 5 sesiones.")
+
+    def test_validate_applies_the_filter_to_the_description(self):
+        data = {"recommendations": [{"group_id": "g1", "kind": "skill", "pattern": "p",
+                                     "description": "Se repite en 5 sesiones. Un skill fija el orden.",
+                                     "draft": "d"}]}
+        self.assertEqual(llm.validate_recommendations(data, {"g1"})["g1"]["description"],
+                         "Un skill fija el orden.")
+
+    def test_prompt_forbids_counts_assumed_branches_and_coauthor_lines(self):
+        self.assertIn("cifra", llm.INSTRUCTIONS)
+        self.assertIn("<rama-base>", llm.INSTRUCTIONS)
+        self.assertIn("Co-Authored-By", llm.INSTRUCTIONS)

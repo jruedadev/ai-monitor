@@ -74,3 +74,28 @@ class TestCostWithAccounts(unittest.TestCase):
                 "default": True, "monthly_cost": 20, "start_date": "2026-01-05"}]
         recs = cost.cost_recommendations(rows, [], {}, TODAY, accounts=acc)
         self.assertNotIn("subscription_missing", {r["signature"]["rule"] for r in recs})
+
+
+class TestConcentrationHysteresis(unittest.TestCase):
+    def rows(self, app_cost, other_cost):
+        # APP en 7 días, OTRO en un día: el share de APP es app_cost / (app_cost + other_cost).
+        rows = [row(f"2026-09-{d:02d}", project=APP, tokens=1000, cost_usd=app_cost / 7) for d in range(1, 8)]
+        return rows + [row("2026-09-02", project=OTHER, tokens=3000, cost_usd=other_cost)]
+
+    def concentration(self, recs):
+        return [r for r in recs if r["signature"]["rule"] == "project_concentration"]
+
+    def test_new_concentration_needs_entry_share(self):
+        self.assertEqual(self.concentration(cost.cost_recommendations(self.rows(70, 30), [], {}, TODAY)), [])
+        self.assertEqual(len(self.concentration(cost.cost_recommendations(self.rows(80, 20), [], {}, TODAY))), 1)
+
+    def test_open_concentration_is_kept_above_exit_share(self):
+        open_keys = {("claude_code", APP)}
+        self.assertEqual(len(self.concentration(
+            cost.cost_recommendations(self.rows(70, 30), [], {}, TODAY, open_concentrations=open_keys))), 1)
+        self.assertEqual(self.concentration(
+            cost.cost_recommendations(self.rows(60, 40), [], {}, TODAY, open_concentrations=open_keys)), [])
+
+    def test_concentration_tokens_are_the_project_tokens_not_the_source_total(self):
+        recs = self.concentration(cost.cost_recommendations(self.rows(80, 20), [], {}, TODAY))
+        self.assertEqual(recs[0]["tokens"], 7000)

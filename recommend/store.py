@@ -134,6 +134,27 @@ def latest_finished_run_id(db_path):
 
 # --- Recomendaciones ---------------------------------------------------------------
 
+def open_concentrations(db_path):
+    """(fuente, proyecto) de las concentraciones de coste que siguen abiertas (no
+    resueltas ni descartadas). Sirve de histéresis: una señal abierta se mantiene
+    hasta que su share baje del umbral de salida, no del de entrada."""
+    con = connect(db_path)
+    try:
+        rows = con.execute("SELECT signature FROM recommendations WHERE kind = 'costo' "
+                           "AND status NOT IN ('resuelta', 'saltada')").fetchall()
+    finally:
+        con.close()
+    out = set()
+    for row in rows:
+        try:
+            sig = json.loads(row["signature"])
+        except (json.JSONDecodeError, TypeError):
+            continue
+        if isinstance(sig, dict) and sig.get("rule") == "project_concentration" and sig.get("project"):
+            out.add((sig.get("source"), sig["project"]))
+    return out
+
+
 def _public(row):
     rec = dict(row)
     rec["evidence"] = json.loads(rec["evidence"])

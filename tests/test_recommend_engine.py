@@ -124,7 +124,8 @@ class TestRun(EngineTestCase):
                          ("ok", "openrouter:anthropic/claude-haiku-5.5", 1, 4, 1, 1, 1234))
         [rec] = store.list_recommendations(self.db)
         self.assertEqual((rec["kind"], rec["tool"], rec["tokens"], rec["generator"], rec["impact"]),
-                         ("skill", "claude_code", 12000, "openrouter:anthropic/claude-haiku-5.5", "bajo"))
+                         # El impacto mide sesiones: el patrón aparece en 4 de 4 sesiones de la ventana.
+                         ("skill", "claude_code", 12000, "openrouter:anthropic/claude-haiku-5.5", "alto"))
         self.assertEqual((rec["evidence"]["sessions"], rec["evidence"]["days"]), (4, 3))
         self.assertNotIn("ana@acme.com", rec["draft"])
         self.assertFalse(os.path.exists(self.lock))

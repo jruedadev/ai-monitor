@@ -10,6 +10,10 @@ PERSISTED_RULES = (briefing.rule_spike_day, briefing.rule_project_concentration,
 IMPACT = {"warning": "alto", "info": "medio"}
 # Un pico de céntimos no es una recomendación: el día debe costar al menos esto.
 MIN_SPIKE_USD = 1.0
+# Histéresis de la concentración: una señal nueva exige más share que el que
+# mantiene una ya abierta, para que no aparezca y desaparezca por un día.
+CONCENTRATION_ENTER_SHARE = 0.75
+CONCENTRATION_KEEP_SHARE = 0.65
 
 
 def _max_day_cost(window_rows):
@@ -31,6 +35,15 @@ def _worth_persisting(signal, ctx):
     if signal["id"] == "spike_day" and _max_day_cost(ctx["window_rows"]) < MIN_SPIKE_USD:
         return False
     return True
+
+
+def _top_project_share(window_rows):
+    costs = briefing._project_costs(window_rows)
+    total = sum(costs.values())
+    if total <= 0:
+        return None, 0.0
+    project, cost_usd = max(costs.items(), key=lambda kv: (kv[1], kv[0]))
+    return project, cost_usd / total
 
 
 def project_from_link(link):
@@ -57,7 +70,8 @@ def _draft(signal, source, project):
             f"de {label}. Con eso el dashboard compara suscripción frente a precio de API.")
 
 
-def cost_recommendations(project_rows, model_rows, settings, today, roots=None, accounts=None):
+def cost_recommendations(project_rows, model_rows, settings, today, roots=None, accounts=None,
+                         open_concentrations=frozenset()):
     out = []
     for source in briefing.PROJECT_SOURCES:
         ctx = briefing.build_context(project_rows, model_rows, settings, today, source, roots=roots,
@@ -67,9 +81,17 @@ def cost_recommendations(project_rows, model_rows, settings, today, roots=None, 
             if not signal or not _worth_persisting(signal, ctx):
                 continue
             project = project_from_link(signal["link"])
+            if signal["id"] == "project_concentration":
+                top, share = _top_project_share(ctx["window_rows"])
+                keep = (source, top) in open_concentrations
+                if share <= (CONCENTRATION_KEEP_SHARE if keep else CONCENTRATION_ENTER_SHARE):
+                    continue
+            # Los tokens de una concentración son los de ese proyecto, no los de toda la fuente.
+            scope = ([r for r in ctx["window_rows"] if r["project"] == project]
+                     if project else ctx["window_rows"])
             out.append({
                 "tool": source,
-                "tokens": briefing.sum_tokens(ctx["window_rows"]),
+                "tokens": briefing.sum_tokens(scope),
                 "pattern": signal["title"][:120],
                 "kind": "costo",
                 "description": " · ".join(signal["evidence"])[:400],

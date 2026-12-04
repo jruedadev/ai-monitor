@@ -6,6 +6,13 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
+### Corregido
+- El impacto de una recomendación de patrón se mide por sesiones: qué parte de las sesiones del periodo repite el patrón. Antes se medían los tokens de sesión completa, así que una sesión larga con un prompt suelto inflaba el impacto.
+- Las descripciones que redacta el LLM ya no citan cifras de sesiones, días o tokens (esas se muestran aparte y envejecían). Las frases que las citan se descartan al recibir la respuesta.
+- El LLM ya no asume ramas ni herramientas concretas que no aparecen en los prompts, y no añade líneas `Co-Authored-By` a los commits de sus borradores.
+- Las señales de concentración de coste usan histéresis: aparecen al superar el 75 % del gasto del mes y solo se resuelven al bajar del 65 %, para que no oscilen de un día para otro.
+- Los tokens de una señal de concentración son los de ese proyecto, no los de toda la fuente.
+
 ## [1.4.0] - 2026-11-30
 
 ### Añadido
