@@ -3,6 +3,7 @@ por significado y redacta una recomendación por grupo. Todo lo que devuelve
 el modelo es dato no confiable: se valida, se redacta y se recorta aquí."""
 import json
 import os
+import re
 import subprocess
 import tempfile
 
@@ -32,7 +33,11 @@ Haz dos cosas:
    - "plugin": el usuario pega a mano datos de un servicio externo; propón conectar un servidor MCP.
    - "prompt": el usuario repite instrucciones; propón una sección para CLAUDE.md o AGENTS.md.
 
-No calcules cifras: sesiones, tokens e impacto se calculan aparte. Escribe en español.
+No calcules cifras: sesiones, días, tokens e impacto se calculan aparte y se muestran junto a la recomendación,
+así que no cites ninguna cifra de ese tipo en "description". Escribe en español.
+No asumas ramas, entornos ni herramientas que no aparezcan en los fragmentos: si el patrón depende de ellos,
+usa marcadores genéricos (p. ej. <rama-base>) y dilo. Si el borrador incluye commits, no añadas
+"Co-Authored-By" ni líneas "Claude-Session".
 Responde SOLO con un objeto JSON con esta forma exacta, sin texto adicional:
 {"groups":[{"group_id":"g1","members":["c3","c7"]}],
  "recommendations":[{"group_id":"g1","kind":"skill|plugin|prompt","pattern":"título corto",
@@ -92,6 +97,19 @@ def validate_groups(data, ids):
     return groups
 
 
+# Cifras de sesiones, días o tokens: se muestran aparte y envejecen, así que una
+# descripción guardada no debe llevarlas (el texto del LLM se reutiliza entre corridas).
+_COUNT_SENTENCE = re.compile(r"\d[\d.,\s]*(?:sesi[oó]n|d[ií]as?\b|tokens?\b|veces\b)", re.IGNORECASE)
+
+
+def drop_count_sentences(text):
+    """Quita las frases que citan cifras de sesiones, días o tokens. Si no queda nada,
+    devuelve el texto original: una recomendación sin descripción es peor que una con cifras."""
+    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    kept = [s for s in sentences if not _COUNT_SENTENCE.search(s)]
+    return " ".join(kept) if kept else text
+
+
 def _clean(value, limit):
     if not isinstance(value, str) or not value.strip():
         return None
@@ -107,6 +125,8 @@ def validate_recommendations(data, group_ids):
         if not isinstance(gid, str) or gid not in group_ids or gid in out or rec.get("kind") not in KINDS:
             continue
         fields = {key: _clean(rec.get(key), limit) for key, limit in LIMITS.items()}
+        if fields["description"] is not None:
+            fields["description"] = drop_count_sentences(fields["description"])[:LIMITS["description"]]
         if None in fields.values():
             continue
         out[gid] = {"kind": rec["kind"], **fields}

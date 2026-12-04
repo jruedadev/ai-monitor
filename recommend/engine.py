@@ -112,20 +112,14 @@ def load_session_tokens(db_path=None):
     return out
 
 
-def _source_totals(project_rows, since, until):
-    totals = {}
-    for row in project_rows:
-        if since <= row["date"] <= until:
-            totals[row["source"]] = totals.get(row["source"], 0) + (row["tokens"] or 0)
-    return totals
-
-
-def _pattern_rec(c, texts, generator_override, model, totals):
+def _pattern_rec(c, texts, generator_override, model, session_total):
+    """El impacto mide qué parte de las sesiones de la ventana repite el patrón. Antes
+    se medían tokens de sesión completa: una sesión larga con un prompt suelto inflaba
+    el impacto de un patrón que apenas aparece."""
     generator = generator_override or (model if texts else "reglas")
     texts = texts or heuristics.recommend(c)
-    total = sum(totals.get(source, 0) for source in c.sources)
     return {"tool": c.tool, "tokens": c.tokens, "pattern": texts["pattern"], "kind": texts["kind"],
-            "description": texts["description"], "impact": impact_for(c.tokens, total),
+            "description": texts["description"], "impact": impact_for(len(c.sessions), session_total),
             "evidence": c.evidence(), "draft": texts["draft"], "signature": sorted(c.signature),
             "generator": generator}
 
@@ -236,11 +230,12 @@ def _analyze(settings, db_path, today, prompt_overrides, session_tokens, runner,
             else:
                 groups, degraded = clustering.lexical_clusters(prompts, session_tokens), True
 
-    totals = _source_totals(project_rows, since, today.isoformat())
+    session_total = len({(p.source, p.session_id) for p in prompts})
     pattern_recs = [_pattern_rec(c, texts.get(c.cluster_id), generators.get(c.cluster_id),
-                                  fields["model"], totals) for c in groups]
+                                  fields["model"], session_total) for c in groups]
+    open_concentrations = store.open_concentrations(db_path)
     cost_recs = cost.cost_recommendations(project_rows, model_rows, roi, today, roots=roots,
-                                          accounts=saved_accounts)
+                                          accounts=saved_accounts, open_concentrations=open_concentrations)
     counts = store.apply_run(db_path, pattern_recs, cost_recs, now_iso())
     return {"status": "degraded" if degraded else "ok", **fields, "prompts": len(prompts),
             "clusters": len(groups), **counts, "error": "; ".join(errors)[:1000] or None}

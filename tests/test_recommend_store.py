@@ -179,3 +179,16 @@ class TestStatus(StoreTestCase):
             store.set_status(self.db, rows[0]["id"], "resuelta", NOW2)
         with self.assertRaises(ValueError):
             store.list_recommendations(self.db, "rara")
+
+
+class TestOpenConcentrations(StoreTestCase):
+    def test_lists_open_concentrations_only(self):
+        store.apply_run(self.db, [], [cost_rec("/home/u/DEV/ACME/app"),
+                                      cost_rec("/home/u/DEV/OTRO/x", title="OTRO concentra el 90 %")], NOW1)
+        con = sqlite3.connect(self.db)
+        try:
+            con.execute("UPDATE recommendations SET status = 'resuelta' WHERE signature LIKE '%DEV/OTRO%'")
+            con.commit()
+        finally:
+            con.close()
+        self.assertEqual(store.open_concentrations(self.db), {("claude_code", "/home/u/DEV/ACME/app")})
