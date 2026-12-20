@@ -5,4 +5,8 @@ Description=ai-monitor: sincroniza precios de Claude con la página oficial (cor
 Type=oneshot
 Environment="PATH=__PATH__"
 WorkingDirectory=__REPO_DIR__
+# network-online.target no existe en el gestor de usuario: esperamos la resolución DNS
+# (hasta 5 min) para no fallar al arrancar o despertar el equipo antes de tener red.
+TimeoutStartSec=400
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do getent hosts www.anthropic.com >/dev/null 2>&1 && exit 0; sleep 10; done; exit 1'
 ExecStart=__PYTHON__ -m collectors.sync_pricing --online --write
