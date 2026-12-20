@@ -18,6 +18,11 @@ _KEY_VALUE = re.compile(
 _EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b")
 _URL = re.compile(r"\b(https?://[^\s?#\"'<>]+)[?#][^\s\"'<>]*")
 _IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+# Hosts de nube con la IP en el nombre (ip-10-200-0-65, EC2) y el prompt de shell
+# "[usuario@host ~]$" que los acompaña.
+_IP_DASHED = re.compile(r"\bip-\d{1,3}(?:-\d{1,3}){3}\b")
+_SHELL_PROMPT = re.compile(r"\[[\w.-]+@[\w.-]+(?=[\s\]])")
+SHELL_PROMPT_REPL = "[<usuario>@<host>"
 # ≥3 grupos "xxxx:" para no confundir horas (10:30:45) con IPv6.
 _IPV6 = re.compile(r"\b(?:[0-9A-Fa-f]{0,4}:){3,7}[0-9A-Fa-f]{1,4}\b")
 # Ruta absoluta con al menos un directorio; no toca URLs (el "/" va tras ":" o letra)
@@ -44,6 +49,7 @@ def _long_secret(match):
 def redact(text):
     if not text:
         return ""
+    text = _SHELL_PROMPT.sub(SHELL_PROMPT_REPL, text)
     text = _JWT.sub(SECRET, text)
     text = _BEARER.sub(rf"\1 {SECRET}", text)
     text = _KEYS.sub(SECRET, text)
@@ -52,6 +58,7 @@ def redact(text):
     text = _EMAIL.sub(EMAIL, text)
     text = _IPV6.sub(IP, text)
     text = _IPV4.sub(IP, text)
+    text = _IP_DASHED.sub(IP, text)
     text = _PATH.sub(r"<ruta>/\1", text)
     text = _LONG.sub(_long_secret, text)
     return text
