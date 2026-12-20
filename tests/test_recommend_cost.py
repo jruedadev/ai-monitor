@@ -18,7 +18,7 @@ class TestCost(unittest.TestCase):
         self.assertIsNone(cost.project_from_link("/configuracion"))
 
     def test_concentration_and_spike_become_cost_recommendations(self):
-        rows = [row(f"2026-09-{d:02d}") for d in range(1, 8)] + [row("2026-09-08", cost_usd=20.0)]
+        rows = [row(f"2026-09-{d:02d}") for d in range(1, 8)] + [row("2026-09-18", cost_usd=20.0)]
         rows += [row("2026-09-02", project=OTHER, cost_usd=0.5)]
         recs = cost.cost_recommendations(rows, [], {"subscription_cost_claude": 20}, TODAY)
         by_rule = {r["signature"]["rule"]: r for r in recs}
@@ -28,7 +28,7 @@ class TestCost(unittest.TestCase):
         self.assertEqual((spike["kind"], spike["impact"], spike["generator"], spike["tool"]),
                          ("costo", "alto", "costo", "claude_code"))
         self.assertEqual(spike["signature"], {"rule": "spike_day", "source": "claude_code", "project": None})
-        self.assertEqual(spike["evidence"]["link"], "/actividad?dia=2026-09-08")
+        self.assertEqual(spike["evidence"]["link"], "/actividad?dia=2026-09-18")
         self.assertEqual(spike["evidence"]["sources"], ["claude_code"])
         self.assertEqual(spike["tokens"], 9000)
 
@@ -49,6 +49,11 @@ class TestCost(unittest.TestCase):
         recs = cost.cost_recommendations(rows, [], {}, TODAY, roots=roots)
         conc = next(r for r in recs if r["signature"]["rule"] == "project_concentration")
         self.assertTrue(conc["evidence"]["link"].startswith("/proyectos/app?"), conc["evidence"]["link"])
+
+    def test_spike_stops_being_recommended_when_its_day_leaves_the_window(self):
+        rows = [row(f"2026-09-{d:02d}") for d in range(1, 8)] + [row("2026-09-08", cost_usd=20.0)]
+        recs = cost.cost_recommendations(rows, [], {}, TODAY)  # el pico tiene 12 días
+        self.assertNotIn("spike_day", {r["signature"]["rule"] for r in recs})
 
     def test_informative_rules_are_not_persisted(self):
         rows = [row(f"2026-09-{d:02d}", cost_usd=None) for d in range(1, 4)]

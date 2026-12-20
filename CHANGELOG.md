@@ -12,6 +12,8 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 - El LLM ya no asume ramas ni herramientas concretas que no aparecen en los prompts, y no añade líneas `Co-Authored-By` a los commits de sus borradores.
 - Las señales de concentración de coste usan histéresis: aparecen al superar el 75 % del gasto del mes y solo se resuelven al bajar del 65 %, para que no oscilen de un día para otro.
 - Los tokens de una señal de concentración son los de ese proyecto, no los de toda la fuente.
+- Las recomendaciones ya no guardan ni envían al LLM hosts de nube con la IP en el nombre (`ip-10-…`) ni el prompt de shell `[usuario@host`. Se limpian también las evidencias ya guardadas.
+- La alerta de pico de coste solo aparece mientras el día cae en los últimos 7 días, y las alertas aplicadas se resuelven cuando dejan de dispararse.
 - La sincronización diaria de precios espera a que haya resolución DNS antes de consultar la página oficial. Antes fallaba al arrancar o despertar el equipo, cuando la red aún no estaba lista.
 
 ## [1.4.0] - 2026-11-30

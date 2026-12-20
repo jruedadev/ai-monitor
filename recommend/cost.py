@@ -1,6 +1,7 @@
 """Señales de costo persistidas como recomendaciones kind=costo (spec §3.4).
 Reutiliza las RULES del briefing por fuente; el draft es texto determinista,
 nunca pasa por el LLM."""
+from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
 
 import briefing
@@ -10,6 +11,9 @@ PERSISTED_RULES = (briefing.rule_spike_day, briefing.rule_project_concentration,
 IMPACT = {"warning": "alto", "info": "medio"}
 # Un pico de céntimos no es una recomendación: el día debe costar al menos esto.
 MIN_SPIKE_USD = 1.0
+# Un pico solo es accionable mientras el día cae en los últimos N días (incluido hoy).
+# La regla del briefing mira el mes completo; aquí se acota para que la alerta caduque.
+SPIKE_WINDOW_DAYS = 7
 # Histéresis de la concentración: una señal nueva exige más share que el que
 # mantiene una ya abierta, para que no aparezca y desaparezca por un día.
 CONCENTRATION_ENTER_SHARE = 0.75
@@ -70,6 +74,11 @@ def _draft(signal, source, project):
             f"de {label}. Con eso el dashboard compara suscripción frente a precio de API.")
 
 
+def _spike_in_window(signal, today):
+    day = parse_qs(urlparse(signal["link"]).query).get("dia", [None])[0]
+    return bool(day) and day >= (today - timedelta(days=SPIKE_WINDOW_DAYS - 1)).isoformat()
+
+
 def cost_recommendations(project_rows, model_rows, settings, today, roots=None, accounts=None,
                          open_concentrations=frozenset()):
     out = []
@@ -79,6 +88,8 @@ def cost_recommendations(project_rows, model_rows, settings, today, roots=None, 
         for rule in PERSISTED_RULES:
             signal = rule(ctx)
             if not signal or not _worth_persisting(signal, ctx):
+                continue
+            if signal["id"] == "spike_day" and not _spike_in_window(signal, today):
                 continue
             project = project_from_link(signal["link"])
             if signal["id"] == "project_concentration":
