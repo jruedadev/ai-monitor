@@ -14,6 +14,9 @@ CASES = [
     ("mira ~/proyectos/x/notas.md", "mira <ruta>/notas.md"),
     ("ve https://api.acme.co/v1/items?token=x&page=2 ya", "ve https://api.acme.co/v1/items ya"),
     ("host 192.168.1.20 y fe80:0:0:0:200:f8ff:fe21:67cf", "host <ip> y <ip>"),
+    ("host ip-10-200-0-65 listo", "host <ip> listo"),
+    ("[ec2-user@ip-10-200-0-65 ~]$ ls", "[<usuario>@<host> ~]$ ls"),
+    ("[ana@server.acme.co ~]$ ls", "[<usuario>@<host> ~]$ ls"),
     ("hash 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08", "hash <secreto>"),
 ]
 

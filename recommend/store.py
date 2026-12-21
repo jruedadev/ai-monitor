@@ -268,7 +268,7 @@ def apply_run(db_path, pattern_recs, cost_recs, now):
                     _insert(con, rec, now, used)
                     counts["created"] += 1
             for key, row in costs.items():
-                if key not in fired and row["status"] == "nueva":
+                if key not in fired and row["status"] in ("nueva", "aplicada"):
                     con.execute("UPDATE recommendations SET status = 'resuelta', status_at = ? WHERE id = ?",
                                 (now, row["id"]))
                     counts["resolved"] += 1

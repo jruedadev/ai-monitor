@@ -147,6 +147,14 @@ class TestApplyRun(StoreTestCase):
         store.apply_run(self.db, [], [cost_rec()], NOW3)  # vuelve a dispararse → se reabre
         self.assertEqual(len(store.list_recommendations(self.db)), 1)
 
+    def test_applied_cost_alert_resolves_when_rule_stops(self):
+        store.apply_run(self.db, [], [cost_rec()], NOW1)
+        [row] = store.list_recommendations(self.db)
+        store.set_status(self.db, row["id"], "aplicada", NOW2)
+        counts = store.apply_run(self.db, [], [], NOW3)
+        self.assertEqual(counts["resolved"], 1)
+        self.assertEqual(store.list_recommendations(self.db, "resuelta")[0]["status"], "resuelta")
+
     def test_other_project_is_a_different_cost_recommendation(self):
         store.apply_run(self.db, [], [cost_rec(), cost_rec(project="/home/u/DEV/OTRO/x")], NOW1)
         self.assertEqual(len(store.list_recommendations(self.db)), 2)

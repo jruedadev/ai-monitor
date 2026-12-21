@@ -85,7 +85,7 @@ class TestPersistedCostSignals(unittest.TestCase):
         self.assertNotIn("project_concentration", {r["signature"]["rule"] for r in recs})
 
     def test_significant_spike_is_still_persisted(self):
-        rows = [row(f"2026-09-{d:02d}", cost_usd=0.5) for d in range(1, 8)] + [row("2026-09-08", cost_usd=20.0)]
+        rows = [row(f"2026-09-{d:02d}", cost_usd=0.5) for d in range(1, 8)] + [row("2026-09-18", cost_usd=20.0)]
         recs = cost.cost_recommendations(rows, [], {"subscription_cost_claude": 20}, TODAY)
         self.assertIn("spike_day", {r["signature"]["rule"] for r in recs})
 
