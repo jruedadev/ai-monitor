@@ -147,6 +147,16 @@ class TestKpis(unittest.TestCase):
         self.assertEqual(data["kpis"]["cost"]["current"], 7.0)
 
 
+    def test_agy_source_is_accepted_and_counts_its_project_cost(self):
+        data = build([row("2026-09-03", cost=1), row("2026-09-03", source="agy", cost=4)], source="agy")
+        self.assertEqual(data["source"], "agy")
+        self.assertEqual(data["kpis"]["cost"]["current"], 4.0)
+
+    def test_agy_included_in_all_sources_view(self):
+        data = build([row("2026-09-03", source="agy", cost=4)])
+        self.assertEqual(data["kpis"]["cost"]["current"], 4.0)
+
+
 class TestSubscription(unittest.TestCase):
     def test_compare_costs_matches_roi_ts_rounding(self):
         self.assertEqual(briefing.compare_costs(657.10, 20.0), ("subscription", 637.1))
