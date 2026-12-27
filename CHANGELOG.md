@@ -6,6 +6,12 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
+## [1.5.0] - 2026-12-26
+
+### Añadido
+- Nueva fuente: Antigravity CLI (agy). Muestra tokens de entrada, salida y caché por proyecto, y coste estimado con las tarifas oficiales de Gemini para los modelos conocidos.
+- Tarifas de Gemini (Helium, Hydrogen, Neon, Carbon) en la tabla de precios, para estimar el coste de Antigravity CLI.
+
 ### Corregido
 - El impacto de una recomendación de patrón se mide por sesiones: qué parte de las sesiones del periodo repite el patrón. Antes se medían los tokens de sesión completa, así que una sesión larga con un prompt suelto inflaba el impacto.
 - Las descripciones que redacta el LLM ya no citan cifras de sesiones, días o tokens (esas se muestran aparte y envejecían). Las frases que las citan se descartan al recibir la respuesta.
@@ -15,6 +21,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 - Las recomendaciones ya no guardan ni envían al LLM hosts de nube con la IP en el nombre (`ip-10-…`) ni el prompt de shell `[usuario@host`. Se limpian también las evidencias ya guardadas.
 - La alerta de pico de coste solo aparece mientras el día cae en los últimos 7 días, y las alertas aplicadas se resuelven cuando dejan de dispararse.
 - La sincronización diaria de precios espera a que haya resolución DNS antes de consultar la página oficial. Antes fallaba al arrancar o despertar el equipo, cuando la red aún no estaba lista.
+- El coste de `gpt-5.5` estaba a la mitad de la tarifa oficial. Corregido a 5 / 30 USD por millón (entrada / salida). Se añade `gpt-5.6-terra`, que usa Codex y antes no tenía tarifa.
 
 ## [1.4.0] - 2026-11-30
 
@@ -73,7 +80,8 @@ Primera versión estable.
 - Motor de recomendaciones: lectura y redacción local de prompts, clustering, LLM opcional (Hermes free o `claude -p`) con heurística de respaldo, señales de costo y timer diario de systemd.
 - Raíces de cliente configurables (modos `cliente` y `plano`) y onboarding en `/bienvenida`.
 
-[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.4.0...HEAD
+[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/jruedadev/ai-monitor/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/jruedadev/ai-monitor/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jruedadev/ai-monitor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/jruedadev/ai-monitor/compare/v1.1.0...v1.2.0

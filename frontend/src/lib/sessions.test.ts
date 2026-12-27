@@ -30,7 +30,7 @@ describe("collectSessions con varias cuentas", () => {
     sessions_detail: [{ session_id: id, tokens: 1, cost: 1, title: null, first_ts: null, last_ts: null, cwd: null, date: null }] });
   const sources = {
     claude_code: { "/p/a": mk("s-def") }, "claude_code@robc": { "/p/b": mk("s-robc") },
-    codex: {}, opencode: {}, hermes: {}, openrouter: { unavailable: true },
+    codex: {}, opencode: {}, hermes: {}, agy: {}, openrouter: { unavailable: true },
   } as unknown as UsageSnapshot["sources"];
   const ids = (section: Parameters<typeof collectSessions>[1]) => collectSessions(sources, section).map((s) => s.session_id).sort();
 

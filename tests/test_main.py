@@ -55,6 +55,7 @@ class TestCollectAllAccounts(unittest.TestCase):
                 patch("main.opencode.collect", return_value={}),
                 patch("main.hermes.collect", return_value={}),
                 patch("main.openrouter.collect", return_value={"unavailable": True, "reason": "x"}),
+                patch("main.agy.collect", return_value={}),
                 patch("main.history.record_snapshot")]
 
     def test_collect_all_calls_claude_once_per_account(self):
@@ -75,6 +76,21 @@ class TestCollectAllAccounts(unittest.TestCase):
         self.assertIn("claude_code@robc", result)
         for key in ("codex", "opencode", "hermes", "openrouter"):
             self.assertIn(key, result)
+
+    def test_collect_all_includes_agy_and_combines_it_by_project(self):
+        agy_data = {"/home/x/p": {"total_tokens": 380, "cost": 0.0007, "messages": 2,
+                                  "session_count": 1, "cost_incomplete": False}}
+        patches = self._patch_others()
+        for p in patches:
+            p.start()
+        self.addCleanup(lambda: [p.stop() for p in patches])
+        with patch("main.claude_code.collect", return_value={}), \
+             patch("main.agy.collect", return_value=agy_data):
+            result = collect_all(account_list=[])
+        self.assertEqual(result["agy"], agy_data)
+        combined = combine_projects({"agy": agy_data})
+        self.assertEqual(combined["/home/x/p"]["total_tokens"], 380)
+        self.assertEqual(combined["/home/x/p"]["by_source"], ["agy"])
 
     def test_collect_all_skips_missing_dir_without_error(self):
         accounts = [_account("personal", "/a/.claude", True),
@@ -106,7 +122,8 @@ class TestCollectAll(unittest.TestCase):
                  patch("main.codex.collect", return_value={}), \
                  patch("main.opencode.collect", return_value={}), \
                  patch("main.hermes.collect", return_value={}), \
-                 patch("main.openrouter.collect", return_value={"unavailable": True, "reason": "x"}):
+                 patch("main.openrouter.collect", return_value={"unavailable": True, "reason": "x"}), \
+                 patch("main.agy.collect", return_value={}):
                 collect_all(db_path=tmp.name)
 
             import sqlite3

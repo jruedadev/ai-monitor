@@ -71,6 +71,7 @@
   --viz-aqua: #1baf7a;
   --viz-yellow: #eda100;
   --viz-violet: #4a3aa7;
+  --viz-green: #6b9e2a;
 }
 
 .dark {
@@ -132,6 +133,7 @@
   --viz-aqua: #199e70;
   --viz-yellow: #c98500;
   --viz-violet: #9085e9;
+  --viz-green: #8fc24a;
 }
 
 @theme inline {
@@ -178,6 +180,7 @@
   --color-viz-aqua: var(--viz-aqua);
   --color-viz-yellow: var(--viz-yellow);
   --color-viz-violet: var(--viz-violet);
+  --color-viz-green: var(--viz-green);
 
   /* Tremor's tokens are named per light/dark class (not per-token cascade like the
      shadcn tokens above), so both variants are always defined and Tremor's own

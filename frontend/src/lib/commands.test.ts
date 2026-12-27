@@ -15,7 +15,7 @@ const sources = {
       ],
     },
   },
-  codex: {}, opencode: {}, hermes: {}, openrouter: { unavailable: true },
+  codex: {}, opencode: {}, hermes: {}, agy: {}, openrouter: { unavailable: true },
 } as unknown as UsageSnapshot["sources"];
 
 describe("buildCommandEntries", () => {

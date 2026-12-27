@@ -53,6 +53,14 @@ class TestHistory(unittest.TestCase):
         con.close()
         self.assertEqual(rows, [("claude_code", 10), ("claude_code@robc", 7)])
 
+    def test_record_snapshot_writes_agy_rows(self):
+        sources = {"agy": {"/p": {"by_day": {"2026-12-27": {"tokens": 380, "cost": 0.0007}}}}}
+        history.record_snapshot(sources, db_path=self.db_path)
+        con = sqlite3.connect(self.db_path)
+        rows = con.execute("SELECT source, project, tokens FROM daily_project").fetchall()
+        con.close()
+        self.assertEqual(rows, [("agy", "/p", 380)])
+
     def test_record_snapshot_writes_extra_claude_account(self):
         sources = {"claude_code@robc": {"/p": {"by_day": {"2026-11-20": {"tokens": 7, "cost": 0.5}}}}}
         history.record_snapshot(sources, db_path=self.db_path)

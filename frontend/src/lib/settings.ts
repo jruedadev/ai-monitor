@@ -8,7 +8,7 @@ export interface SourceStatus {
   detail: string;
 }
 
-const PROJECT_SOURCES = ["claude_code", "codex", "opencode", "hermes"] as const;
+const PROJECT_SOURCES = ["claude_code", "codex", "opencode", "hermes", "agy"] as const;
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** Estado por fuente a partir del snapshot en memoria. No distingue "no instalado" de

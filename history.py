@@ -116,7 +116,7 @@ def record_snapshot(sources, db_path=None):
     con = sqlite3.connect(db_path)
     cur = con.cursor()
 
-    source_names = ("claude_code", "codex", "opencode", "hermes") + tuple(
+    source_names = ("claude_code", "codex", "opencode", "hermes", "agy") + tuple(
         k for k in sources if accounts.is_claude_source(k) and k != "claude_code")
     for source_name in source_names:
         for project, v in sources.get(source_name, {}).items():

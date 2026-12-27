@@ -1,4 +1,4 @@
-import { Sparkles, TerminalSquare, Code2, Network, Bot, type LucideIcon } from "lucide-react";
+import { Sparkles, TerminalSquare, Code2, Network, Bot, Gem, type LucideIcon } from "lucide-react";
 
 /**
  * Capa "componente" del design system: un único punto de verdad para la
@@ -16,11 +16,12 @@ export const SOURCE_META: Record<string, SourceMeta> = {
   codex: { label: "Codex", color: "var(--viz-violet)", icon: TerminalSquare },
   opencode: { label: "OpenCode", color: "var(--viz-aqua)", icon: Code2 },
   hermes: { label: "Hermes", color: "var(--viz-yellow)", icon: Bot },
+  agy: { label: "Antigravity", color: "var(--viz-green)", icon: Gem },
   openrouter: { label: "OpenRouter", color: "var(--viz-orange)", icon: Network },
 };
 
 /** Filtro global de fuente (?fuente=). "all" suma las cuatro fuentes por proyecto; nunca OpenRouter. */
-export const SOURCE_KEYS = ["all", "claude_code", "codex", "opencode", "hermes", "openrouter"] as const;
+export const SOURCE_KEYS = ["all", "claude_code", "codex", "opencode", "hermes", "agy", "openrouter"] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number] | `claude_code@${string}`;
 
 /** Fuente de una cuenta no default de Claude Code: `claude_code@<id>` (forma de la API). */
