@@ -20,13 +20,13 @@ import history
 
 log = logging.getLogger(__name__)
 
-PROJECT_SOURCES = ("claude_code", "codex", "opencode", "hermes")
+PROJECT_SOURCES = ("claude_code", "codex", "opencode", "hermes", "agy")
 # Codex todavía no tiene cuentas (spec multi-suscripción §8): su plan sigue en roi_settings.
 CODEX_KEYS = ("subscription_cost_codex", "subscription_start_codex")
 SOURCE_LABELS = {"claude_code": "Claude Code", "codex": "Codex", "opencode": "OpenCode",
-                 "hermes": "Hermes", "openrouter": "OpenRouter"}
+                 "hermes": "Hermes", "agy": "Antigravity", "openrouter": "OpenRouter"}
 SOURCE_SLUGS = {"claude_code": "claude-code", "codex": "codex", "opencode": "opencode",
-                "hermes": "hermes", "openrouter": "openrouter"}
+                "hermes": "hermes", "agy": "agy", "openrouter": "openrouter"}
 
 _MONTHS_SHORT = ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic")
 _MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -103,7 +103,7 @@ def eligible_months(start, current_month):
 
 def valid_sources(accounts):
     """Fuentes aceptadas: las fijas más el source de cada cuenta configurada."""
-    return (("all", "codex", "opencode", "hermes", "openrouter")
+    return (("all", "codex", "opencode", "hermes", "agy", "openrouter")
             + tuple(accounts_mod.source_name(a) for a in accounts))
 
 
