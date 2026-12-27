@@ -6,6 +6,8 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
+## [1.5.0] - 2026-12-26
+
 ### Añadido
 - Nueva fuente: Antigravity CLI (agy). Muestra tokens de entrada, salida y caché por proyecto, y coste estimado con las tarifas oficiales de Gemini para los modelos conocidos.
 - Tarifas de Gemini (Helium, Hydrogen, Neon, Carbon) en la tabla de precios, para estimar el coste de Antigravity CLI.
@@ -78,7 +80,8 @@ Primera versión estable.
 - Motor de recomendaciones: lectura y redacción local de prompts, clustering, LLM opcional (Hermes free o `claude -p`) con heurística de respaldo, señales de costo y timer diario de systemd.
 - Raíces de cliente configurables (modos `cliente` y `plano`) y onboarding en `/bienvenida`.
 
-[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.4.0...HEAD
+[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/jruedadev/ai-monitor/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/jruedadev/ai-monitor/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jruedadev/ai-monitor/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/jruedadev/ai-monitor/compare/v1.1.0...v1.2.0
