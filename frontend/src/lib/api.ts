@@ -47,6 +47,7 @@ export interface UsageSnapshot {
     codex: Record<string, SourceProjectUsage>;
     opencode: Record<string, SourceProjectUsage>;
     hermes: Record<string, SourceProjectUsage>;
+    agy: Record<string, SourceProjectUsage>;
     openrouter: OpenRouterUsage;
   };
   combined: Record<string, ProjectUsage>;

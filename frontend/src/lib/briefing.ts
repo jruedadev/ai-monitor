@@ -45,7 +45,7 @@ export function isEmptyBriefing(b: BriefingResponse): boolean {
   return b.eligible_months.length === 0 && b.kpis.active_days.current === 0;
 }
 
-const PROJECT_SOURCES = new Set(["claude_code", "codex", "opencode", "hermes"]);
+const PROJECT_SOURCES = new Set(["claude_code", "codex", "opencode", "hermes", "agy"]);
 
 /** Costo por día entre `from` y `to` (inclusive), con 0 en los días sin filas. */
 export function dailyCostSeries(

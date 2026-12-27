@@ -9,14 +9,14 @@ const combined: Record<string, ProjectUsage> = {
   "/home/u/DEV/B/y": { total_tokens: 5, cost: 1, messages: 1, session_count: 1, by_source: ["claude_code"] },
 };
 const sources = {
-  claude_code: {}, codex: { "/home/u/DEV/A/x": usage(2) }, opencode: {}, hermes: {},
+  claude_code: {}, codex: { "/home/u/DEV/A/x": usage(2) }, opencode: {}, hermes: {}, agy: {},
   openrouter: { unavailable: false, models: { "m-1": { tokens: 7, cost: 4, requests: 3 } } },
 } as UsageSnapshot["sources"];
 
 const twoAccounts = {
   claude_code: { "/p/a": usage(5), "/p/shared": usage(1) },
   "claude_code@robc": { "/p/b": usage(7), "/p/shared": usage(2) },
-  codex: {}, opencode: {}, hermes: {}, openrouter: { unavailable: true },
+  codex: {}, opencode: {}, hermes: {}, agy: {}, openrouter: { unavailable: true },
 } as unknown as UsageSnapshot["sources"];
 
 describe("projectsFor con varias cuentas", () => {

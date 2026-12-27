@@ -51,7 +51,7 @@ const combined = __COMBINED__;
 
 const TAB_LABELS = {
   all: "Todo", claude_code: "Claude Code", codex: "Codex",
-  opencode: "OpenCode", hermes: "Hermes", openrouter: "OpenRouter",
+  opencode: "OpenCode", hermes: "Hermes", agy: "Antigravity", openrouter: "OpenRouter",
 };
 
 function fmtNum(n) { return (n || 0).toLocaleString(); }

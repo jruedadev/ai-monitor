@@ -43,6 +43,7 @@ const SOURCE_SLUG: Record<Exclude<SourceKey, "all" | `claude_code@${string}`>, s
   codex: "codex",
   opencode: "opencode",
   hermes: "hermes",
+  agy: "agy",
   openrouter: "openrouter",
 };
 

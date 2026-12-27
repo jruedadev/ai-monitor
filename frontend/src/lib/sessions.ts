@@ -7,7 +7,7 @@ export interface FlatSession extends SessionDetailEntry {
 }
 
 /** Fuentes con sessions_detail comparable — OpenRouter queda fuera (agrega por modelo, no por sesión). */
-export const SESSION_SOURCES = ["claude_code", "codex", "opencode", "hermes"] as const;
+export const SESSION_SOURCES = ["claude_code", "codex", "opencode", "hermes", "agy"] as const;
 
 export function collectSessions(
   sources: UsageSnapshot["sources"] | null | undefined,
