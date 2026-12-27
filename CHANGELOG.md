@@ -6,6 +6,11 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
+## [1.5.1] - 2026-12-27
+
+### Corregido
+- El briefing ya acepta la fuente Antigravity (agy): `GET /api/briefing?source=agy` devolvía 400 "Fuente desconocida". Su coste cuenta también en la vista de todas las fuentes.
+
 ## [1.5.0] - 2026-12-26
 
 ### Añadido
@@ -80,7 +85,8 @@ Primera versión estable.
 - Motor de recomendaciones: lectura y redacción local de prompts, clustering, LLM opcional (Hermes free o `claude -p`) con heurística de respaldo, señales de costo y timer diario de systemd.
 - Raíces de cliente configurables (modos `cliente` y `plano`) y onboarding en `/bienvenida`.
 
-[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.5.0...HEAD
+[Sin publicar]: https://github.com/jruedadev/ai-monitor/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/jruedadev/ai-monitor/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/jruedadev/ai-monitor/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/jruedadev/ai-monitor/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/jruedadev/ai-monitor/compare/v1.2.0...v1.3.0
