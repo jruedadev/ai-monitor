@@ -12,14 +12,14 @@ import json
 from collections import defaultdict
 from datetime import datetime, timezone
 
-from collectors import claude_code, codex, opencode, openrouter, hermes
+from collectors import agy, claude_code, codex, opencode, openrouter, hermes
 from dashboard import template
 import briefing
 import accounts
 import history
 
 
-PROJECT_SOURCES = ("codex", "opencode", "hermes")
+PROJECT_SOURCES = ("codex", "opencode", "hermes", "agy")
 
 
 def combine_projects(sources):
@@ -53,6 +53,7 @@ def collect_all(db_path=None, account_list=None):
     sources["codex"] = codex.collect()
     sources["opencode"] = opencode.collect()
     sources["hermes"] = hermes.collect()
+    sources["agy"] = agy.collect(db_path=db_path)
     sources["openrouter"] = openrouter.collect()
     history.record_snapshot(sources, db_path=db_path)
     return sources
