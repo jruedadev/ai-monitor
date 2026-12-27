@@ -7,6 +7,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 ## [Sin publicar]
 
 ### Añadido
+- Nueva fuente: Antigravity CLI (agy). Muestra tokens de entrada, salida y caché por proyecto, y coste estimado con las tarifas oficiales de Gemini para los modelos conocidos.
 - Tarifas de Gemini (Helium, Hydrogen, Neon, Carbon) en la tabla de precios, para estimar el coste de Antigravity CLI.
 
 ### Corregido
