@@ -15,6 +15,7 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 - Las recomendaciones ya no guardan ni envían al LLM hosts de nube con la IP en el nombre (`ip-10-…`) ni el prompt de shell `[usuario@host`. Se limpian también las evidencias ya guardadas.
 - La alerta de pico de coste solo aparece mientras el día cae en los últimos 7 días, y las alertas aplicadas se resuelven cuando dejan de dispararse.
 - La sincronización diaria de precios espera a que haya resolución DNS antes de consultar la página oficial. Antes fallaba al arrancar o despertar el equipo, cuando la red aún no estaba lista.
+- El coste de `gpt-5.5` estaba a la mitad de la tarifa oficial. Corregido a 5 / 30 USD por millón (entrada / salida). Se añade `gpt-5.6-terra`, que usa Codex y antes no tenía tarifa.
 
 ## [1.4.0] - 2026-11-30
 

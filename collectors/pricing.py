@@ -30,7 +30,11 @@ _DEFAULT_SNAPSHOT = {
     "claude-haiku-4-5-20251001": {"input": 1.0,  "output": 5.0,  "cache_read": 0.1,  "cache_write": 1.25},
     "claude-fable-5":            {"input": 10.0, "output": 50.0, "cache_read": 1.0,  "cache_write": 12.5},
     # Modelos OpenAI vistos en Codex (precios de lista aproximados, ajustar si cambian)
-    "gpt-5.5":                   {"input": 2.5,  "output": 10.0, "cache_read": 0.25, "cache_write": 2.5},
+    # OpenAI, developers.openai.com/api/docs/models (consultado 2026-12-27). Prompts >272K tokens cuestan más: no modelado.
+    "gpt-5.5":                   {"input": 5.0,  "output": 30.0, "cache_read": 0.5,  "cache_write": 0.0},
+    "gpt-5.6-terra":             {"input": 2.0,  "output": 12.0, "cache_read": 0.2,  "cache_write": 0.0},
+    # Sin verificar: gpt-5.5-fast y gpt-5.5-mini no aparecen en la documentación consultada.
+    # Se mantienen por compatibilidad; revisar si se usan.
     "gpt-5.5-fast":              {"input": 2.5,  "output": 10.0, "cache_read": 0.25, "cache_write": 2.5},
     "gpt-5.5-mini":              {"input": 0.5,  "output": 2.0,  "cache_read": 0.05, "cache_write": 0.5},
 }

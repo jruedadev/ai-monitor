@@ -103,6 +103,12 @@ class TestPricingTiersAndMatching(unittest.TestCase):
         # "gpt-5.5" es subcadena de "gpt-5.5-mini"; no debe cobrarse a tarifa de gpt-5.5.
         self.assertAlmostEqual(self._cost(inp=1_000_000, model="gpt-5.5-mini"), 0.5)
 
+    def test_openai_rates_match_official_docs(self):
+        # Verificado en developers.openai.com/api/docs/models (2026-12-27).
+        self.assertAlmostEqual(self._cost(inp=1_000_000, model="gpt-5.5"), 5.0)
+        self.assertAlmostEqual(self._cost(out=1_000_000, model="gpt-5.5"), 30.0)
+        self.assertAlmostEqual(self._cost(out=1_000_000, model="gpt-5.6-terra"), 12.0)
+
     def test_haiku_base_rate_at_or_below_threshold(self):
         self.assertAlmostEqual(self._cost(inp=100_000), 100_000 * 0.1 / 1_000_000)
 
