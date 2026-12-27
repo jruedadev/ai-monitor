@@ -6,6 +6,9 @@ Todos los cambios relevantes de este proyecto se documentan aquí. El formato si
 
 ## [Sin publicar]
 
+### Añadido
+- Tarifas de Gemini (Helium, Hydrogen, Neon, Carbon) en la tabla de precios, para estimar el coste de Antigravity CLI.
+
 ### Corregido
 - El impacto de una recomendación de patrón se mide por sesiones: qué parte de las sesiones del periodo repite el patrón. Antes se medían los tokens de sesión completa, así que una sesión larga con un prompt suelto inflaba el impacto.
 - Las descripciones que redacta el LLM ya no citan cifras de sesiones, días o tokens (esas se muestran aparte y envejecían). Las frases que las citan se descartan al recibir la respuesta.

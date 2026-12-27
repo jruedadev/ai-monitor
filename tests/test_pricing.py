@@ -109,6 +109,13 @@ class TestPricingTiersAndMatching(unittest.TestCase):
         self.assertAlmostEqual(self._cost(out=1_000_000, model="gpt-5.5"), 30.0)
         self.assertAlmostEqual(self._cost(out=1_000_000, model="gpt-5.6-terra"), 12.0)
 
+    def test_gemini_rates_for_agy_ids(self):
+        # aistudio.google.com/docs/pricing (consultado 2026-12-26), tarifa estándar.
+        self.assertAlmostEqual(self._cost(inp=1_000_000, model="gemini-helium"), 1.5)
+        self.assertAlmostEqual(self._cost(out=1_000_000, model="gemini-4-hydrogen"), 7.5)
+        self.assertAlmostEqual(self._cost(out=1_000_000, model="gemini-4-neon"), 15.0)
+        self.assertAlmostEqual(self._cost(cr=1_000_000, model="gemini-4-carbon"), 0.2)
+
     def test_haiku_base_rate_at_or_below_threshold(self):
         self.assertAlmostEqual(self._cost(inp=100_000), 100_000 * 0.1 / 1_000_000)
 

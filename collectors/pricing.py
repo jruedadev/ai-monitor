@@ -33,6 +33,12 @@ _DEFAULT_SNAPSHOT = {
     # OpenAI, developers.openai.com/api/docs/models (consultado 2026-12-27). Prompts >272K tokens cuestan más: no modelado.
     "gpt-5.5":                   {"input": 5.0,  "output": 30.0, "cache_read": 0.5,  "cache_write": 0.0},
     "gpt-5.6-terra":             {"input": 2.0,  "output": 12.0, "cache_read": 0.2,  "cache_write": 0.0},
+    # Gemini (Antigravity/agy): página oficial de precios de la API de Gemini, aistudio.google.com/docs/pricing (consultado 2026-12-26).
+    # Tarifa estándar de cada sección de la página; Flex/Batch y Priority no se modelan.
+    "gemini-helium":             {"input": 1.5,  "output": 7.5,  "cache_read": 0.075, "cache_write": 0.0},
+    "gemini-4-hydrogen":         {"input": 1.5,  "output": 7.5,  "cache_read": 0.075, "cache_write": 0.0},
+    "gemini-4-neon":             {"input": 3.0,  "output": 15.0, "cache_read": 0.15,  "cache_write": 0.0},
+    "gemini-4-carbon":           {"input": 4.0,  "output": 20.0, "cache_read": 0.2,   "cache_write": 0.0},
     # Sin verificar: gpt-5.5-fast y gpt-5.5-mini no aparecen en la documentación consultada.
     # Se mantienen por compatibilidad; revisar si se usan.
     "gpt-5.5-fast":              {"input": 2.5,  "output": 10.0, "cache_read": 0.25, "cache_write": 2.5},
